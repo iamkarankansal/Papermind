@@ -1,0 +1,112 @@
+#database configurations
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5434}/${DB_NAME:papermind}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+
+  #open ai configurations
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:demo-key}
+      chat:
+        model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+        temperature: 0.2
+      embedding:
+        model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+
+
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1536
+        table-name: vector_store
+        schema-name: public
+        initialize-schema: true
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 50MB
+
+  # background ingestion pool (parse -> chunk -> embed)
+  task:
+    execution:
+      thread-name-prefix: ingest-
+      pool:
+        core-size: 2
+        max-size: 4
+        queue-capacity: 50
+
+
+
+#app configurations
+app:
+  rag:
+    chunk-size: 700
+
+    # Characters of the previous chunk prepended to each chunk. 0 disables overlap.
+    # Re-index a document after changing this (POST /documents/{id}/reindex) - old chunks
+    # were embedded with the old setting.
+    chunk-overlap-chars: 350
+
+    top-k: 5
+
+    # Hard floor passed to pgvector. 0 = never filter; topK does the limiting.
+    # Cosine similarity for text-embedding-3-small is typically 0.2-0.5 even for clearly
+    # relevant passages, so anything above ~0.2 here starts starving the model of context.
+    similarity-threshold: 0.0
+
+    # Labelling only - decides whether an answer is shown as "From your documents" or as a
+    # weak match. It never removes a chunk from the prompt.
+    grounding-threshold: 0.25
+
+    # Rewrite context-dependent follow-ups ("what about the second one?") into a standalone
+    # query before embedding. Set false to see how much worse retrieval gets without it.
+    query-rewrite-enabled: true
+    query-rewrite-history-window: 4
+
+    # Refuse documents that would explode into thousands of embedding calls
+    max-chunks-per-document: 2000
+
+  # Originals are kept on disk so a document can be previewed, downloaded and re-indexed
+  upload:
+    dir: ./uploads
+    allowed-extensions: pdf,docx,doc,txt,md,csv
+
+  cors:
+    allowed-origins: "*"
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+    allowed-headers: "*"
+
+
+#jwt configurations
+
+
+jwt:
+  secret: ${JWT_SECRET:sdafasfasfasdhfojhascapfdaDHAfbashfabfashfasbfshfdasfhqf}
+  expiration: 3600000
+
+
+bootui:
+  enabled: ON
+
+
+logging:
+  level:
+    org:
+      springframework:
+        ai:
+          chat:
+            client:
+              advisor: DEBUG

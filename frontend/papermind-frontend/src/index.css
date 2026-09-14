@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   PaperMind design tokens
+   A warm, light, document-first palette. Everything in the app
+   references these names instead of one-off hex values.
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  /* surfaces */
+  --color-canvas: #FAF8F5;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F5F2EC;
+  --color-surface-sunken: #EFEBE3;
+
+  /* lines */
+  --color-line: #E8E3DA;
+  --color-line-strong: #D6CFC2;
+
+  /* text */
+  --color-ink: #1C1917;
+  --color-ink-soft: #44403C;
+  --color-ink-muted: #78716C;
+  --color-ink-faint: #A29C94;
+  --color-ink-invert: #FAF8F5;
+
+  /* brand */
+  --color-brand: #EA6A17;
+  --color-brand-strong: #C9540D;
+  --color-brand-soft: #FDEFE4;
+  --color-brand-ring: #F6CBA6;
+  --color-primary: #EA6A17;
+
+  /* semantic */
+  --color-ok: #15803D;
+  --color-ok-soft: #ECFDF3;
+  --color-warn: #B45309;
+  --color-warn-soft: #FEF6E7;
+  --color-danger: #DC2626;
+  --color-danger-soft: #FEF1F1;
+
+  /* code surfaces stay dark on purpose - a code block should read as a terminal */
+  --color-code: #1C1917;
+  --color-code-bar: #292524;
+  --color-code-line: #3F3A34;
+
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 1px 3px rgb(28 25 23 / 0.06);
+  --shadow-raised: 0 4px 6px -2px rgb(28 25 23 / 0.05), 0 12px 20px -8px rgb(28 25 23 / 0.12);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background-color: #FAF8F5;
+  color: #1C1917;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Scrollbars ─── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #DED8CE; border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #C9C1B4; background-clip: content-box; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ─── Animations ─── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-in      { animation: fadeIn 0.25s ease-out forwards; }
+.animate-slide-right  { animation: slideInRight 0.25s ease-out forwards; }
+.animate-slide-left   { animation: slideInLeft 0.25s ease-out forwards; }
+.animate-scale-in     { animation: scaleIn 0.2s ease-out forwards; }
+
+/* ─── Typing dots ─── */
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  background: #EA6A17;
+  border-radius: 50%;
+  display: inline-block;
+  animation: bounce 1.4s infinite ease-in-out;
+}
+.typing-dot:nth-child(1) { animation-delay: 0s; }
+.typing-dot:nth-child(2) { animation-delay: 0.18s; }
+.typing-dot:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0);    opacity: 0.35; }
+  30%           { transform: translateY(-6px); opacity: 1; }
+}
+
+/* ─── Blinking cursor while streaming ─── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+.cursor-blink {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: #EA6A17;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  border-radius: 1px;
+  animation: blink 0.9s step-end infinite;
+}
+
+/* ─── Skeleton ─── */
+.shimmer {
+  background: linear-gradient(90deg, #F5F2EC 25%, #EFEBE3 50%, #F5F2EC 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ─── Cards ─── */
+.card {
+  background: #FFFFFF;
+  border: 1px solid #E8E3DA;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 1px 3px rgb(28 25 23 / 0.06);
+}
+
+/* ─── Range input ─── */
+input[type=range] { cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #E8E3DA;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #EA6A17;
+  margin-top: -5px;
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3px #EA6A17;
+  transition: box-shadow 0.15s;
+}
+input[type=range]:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #EA6A17;
+}
+
+/* ─── Prism syntax highlighting (on the dark code surface) ─── */
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #8A817A; font-style: italic; }
+.token.punctuation { color: #B8B0A8; }
+.token.property, .token.tag, .token.boolean, .token.number, .token.constant, .token.symbol, .token.deleted { color: #FF8FA3; }
+.token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted { color: #7DD3A0; }
+.token.operator, .token.entity, .token.url, .language-css .token.string, .style .token.string { color: #7DD3FC; }
+.token.atrule, .token.attr-value, .token.keyword { color: #FDBA74; font-weight: 500; }
+.token.function, .token.class-name { color: #FCD34D; }
+.token.regex, .token.important, .token.variable { color: #FDBA74; }
+.token.important, .token.bold { font-weight: bold; }
+.token.italic { font-style: italic; }
