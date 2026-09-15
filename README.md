@@ -10,16 +10,11 @@ vectors are isolated from every other user's — at the filter level, not by con
 **Stack:** Spring Boot 4.1 · Spring AI 2.0 · PostgreSQL 16 + pgvector · OpenAI (`gpt-4o-mini`,
 `text-embedding-3-small`) · React 19 · TypeScript · Tailwind v4 · Zustand
 
----
 
-## Screenshots
 
-<!--
-  Drop the current UI screenshots into docs/screenshots/ and uncomment:
-  ![Chat with citations](docs/screenshots/chat.png)
-  ![Chunk inspector](docs/screenshots/chunks.png)
-  ![Semantic search](docs/screenshots/search.png)
--->
+## Demo
+
+[Watch the demo video](https://drive.google.com/file/d/1iztZPRy9Tx6gqCv75DUhRHTrE7-mIPKF/view?usp=sharing)
 
 ---
 
