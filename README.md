@@ -8,7 +8,7 @@ with where it came from, cites the file and page it used, and streams token by t
 vectors are isolated from every other user's — at the filter level, not by convention.
 
 **Stack:** Spring Boot 4.1 · Spring AI 2.0 · PostgreSQL 16 + pgvector · OpenAI (`gpt-4o-mini`,
-`text-embedding-3-small`) · React 19 · TypeScript · Tailwind v4 · Zustand
+`text-embedding-3-small`) · React 19 (JavaScript) · Tailwind v4 · Zustand
 
 
 

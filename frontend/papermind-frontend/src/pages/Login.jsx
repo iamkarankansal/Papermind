@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Brain, Lock, User, ArrowRight, Loader2, Sparkles, Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion';
+import ThemeToggle from '../components/ThemeToggle';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '../store/authStore';
 
-const Login: React.FC = () => {
+const Login = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -24,7 +25,7 @@ const Login: React.FC = () => {
   const usernameError = touched.username && !username.trim() ? 'Username is required' : '';
   const passwordError = touched.password && !password.trim() ? 'Password is required' : '';
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setTouched({ username: true, password: true });
 
@@ -38,10 +39,10 @@ const Login: React.FC = () => {
       await login(username.trim(), password);
       toast.success('Welcome back!');
       navigate('/', { replace: true });
-    } catch (err: unknown) {
+    } catch (err) {
       const errorMsg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        (err as Error).message ||
+        (err )?.response?.data?.message ||
+        (err ).message ||
         'Invalid username or password';
       toast.error(errorMsg);
     } finally {
@@ -51,8 +52,9 @@ const Login: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-canvas flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <ThemeToggle className="absolute top-4 right-4 z-20" />
       {/* Background glowing effects */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-brand via-brand-strong to-transparent blur-[140px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-brand via-brand-strong to-transparent blur-[140px] rounded-full pointer-events-none dark:opacity-40" />
 
       <motion.div
         initial={{ opacity: 0, y: 16 }}
@@ -62,7 +64,7 @@ const Login: React.FC = () => {
       >
         <div className="flex justify-center items-center gap-3 mb-4">
           <div className="w-12 h-12 bg-gradient-to-br from-brand via-brand to-brand-strong rounded-2xl flex items-center justify-center shadow-lg shadow-brand/20 ring-1 ring-white/20">
-            <Brain className="w-7 h-7 text-ink" />
+            <Brain className="w-7 h-7 text-on-brand" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
@@ -157,7 +159,7 @@ const Login: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex justify-center items-center gap-2 py-2.5 px-4 border border-transparent rounded-xl text-sm font-semibold text-ink-invert bg-brand hover:bg-brand-strong active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-brand/20 transition-all cursor-pointer"
+                className="w-full flex justify-center items-center gap-2 py-2.5 px-4 border border-transparent rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-strong active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-brand/20 transition-all cursor-pointer"
               >
                 {loading ? (
                   <>

@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Brain, Lock, Mail, User, ArrowRight, Loader2, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion';
+import ThemeToggle from '../components/ThemeToggle';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '../store/authStore';
 
-const Register: React.FC = () => {
+const Register = () => {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,7 +48,7 @@ const Register: React.FC = () => {
       ? 'Passwords do not match'
       : '';
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setTouched({ username: true, email: true, password: true, confirmPassword: true });
 
@@ -72,10 +73,10 @@ const Register: React.FC = () => {
       toast.success('Account created successfully! Logging you in…');
       await login(username.trim(), password);
       navigate('/', { replace: true });
-    } catch (err: unknown) {
+    } catch (err) {
       const errorMsg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        (err as Error).message ||
+        (err )?.response?.data?.message ||
+        (err ).message ||
         'Registration failed. Please try again.';
       toast.error(errorMsg);
     } finally {
@@ -85,8 +86,9 @@ const Register: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-canvas flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <ThemeToggle className="absolute top-4 right-4 z-20" />
       {/* Background glowing effects */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-brand via-brand-strong to-transparent blur-[140px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-brand via-brand-strong to-transparent blur-[140px] rounded-full pointer-events-none dark:opacity-40" />
 
       <motion.div
         initial={{ opacity: 0, y: 16 }}
@@ -247,7 +249,7 @@ const Register: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex justify-center items-center gap-2 py-2.5 px-4 border border-transparent rounded-xl text-sm font-semibold text-ink-invert bg-brand hover:bg-brand-strong active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-brand/20 transition-all cursor-pointer"
+                className="w-full flex justify-center items-center gap-2 py-2.5 px-4 border border-transparent rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-strong active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-brand/20 transition-all cursor-pointer"
               >
                 {loading ? (
                   <>

@@ -1,6 +1,6 @@
 # PaperMind AI Frontend
 
-A modern React + TypeScript + Tailwind CSS v4 frontend for the PaperMind AI document intelligence platform.
+A modern React (JavaScript) + Tailwind CSS v4 frontend for the PaperMind AI document intelligence platform.
 
 ## Getting Started
 

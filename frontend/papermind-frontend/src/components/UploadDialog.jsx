@@ -6,16 +6,11 @@ import {
 } from 'lucide-react';
 import { documentApi } from '../services/api';
 import { useDocumentStore } from '../store/documentStore';
-import type { UploadingFile } from '../types';
+
 import toast from 'react-hot-toast';
 import { clsx } from 'clsx';
 
-interface UploadDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-const ACCEPTED_TYPES: Record<string, string[]> = {
+const ACCEPTED_TYPES = {
   'application/pdf': ['.pdf'],
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
   'text/plain': ['.txt'],
@@ -23,13 +18,13 @@ const ACCEPTED_TYPES: Record<string, string[]> = {
   'text/csv': ['.csv'],
 };
 
-function formatBytes(bytes: number): string {
+function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 
-function getFileIcon(name: string) {
+function getFileIcon(name) {
   const ext = name.split('.').pop()?.toLowerCase();
   if (ext === 'pdf') return <FileText className="w-4 h-4 text-danger" />;
   if (ext === 'csv') return <FilePieChart className="w-4 h-4 text-ok" />;
@@ -38,13 +33,13 @@ function getFileIcon(name: string) {
   return <File className="w-4 h-4 text-ink-muted" />;
 }
 
-const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onClose }) => {
-  const [files, setFiles] = useState<UploadingFile[]>([]);
+const UploadDialog = ({ isOpen, onClose }) => {
+  const [files, setFiles] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
   const { fetchDocuments } = useDocumentStore();
 
-  const onDrop = useCallback((accepted: File[]) => {
-    const newFiles: UploadingFile[] = accepted.map((f) => ({
+  const onDrop = useCallback((accepted) => {
+    const newFiles = accepted.map((f) => ({
       id: crypto.randomUUID(),
       file: f,
       progress: 0,
@@ -59,7 +54,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onClose }) => {
     multiple: true,
   });
 
-  const removeFile = (id: string) => {
+  const removeFile = (id) => {
     setFiles((prev) => prev.filter((f) => f.id !== id));
   };
 
@@ -80,11 +75,11 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onClose }) => {
               f.id === uf.id ? { ...f, status: 'done', progress: 100, result: res.data } : f
             )
           );
-        } catch (err: unknown) {
+        } catch (err) {
           // prefer the API's message ("Failed to process document: ...") over axios's
           // generic "Request failed with status code 422"
           const msg =
-            (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+            (err )?.response?.data?.message ||
             (err instanceof Error ? err.message : 'Upload failed');
           setFiles((prev) => prev.map((f) => (f.id === uf.id ? { ...f, status: 'error', error: msg } : f)));
         }
@@ -112,7 +107,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onClose }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-ink/35 backdrop-blur-[2px]" onClick={handleClose} />
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={handleClose} />
 
       {/* Dialog */}
       <div className="relative z-10 w-full max-w-lg bg-surface-muted border border-line rounded-2xl shadow-2xl shadow-black/50 animate-fade-in">
@@ -144,7 +139,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onClose }) => {
               'relative border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all duration-200 overflow-hidden group',
               isDragActive
                 ? 'border-brand bg-brand-soft'
-                : 'border-line hover:border-brand hover:bg-white/[0.02]'
+                : 'border-line hover:border-brand hover:bg-brand-soft/40'
             )}
           >
             <input {...getInputProps()} />
@@ -227,7 +222,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onClose }) => {
                         className={clsx(
                           'h-1 rounded-full transition-all duration-300',
                           uf.status === 'done' ? 'bg-ok' :
-                          uf.status === 'error' ? 'bg-red-500' :
+                          uf.status === 'error' ? 'bg-danger' :
                           uf.status === 'uploading' ? 'bg-brand' : 'bg-surface-sunken'
                         )}
                         style={{ width: uf.status === 'pending' ? '0%' : `${uf.progress}%` }}
@@ -261,7 +256,7 @@ const UploadDialog: React.FC<UploadDialogProps> = ({ isOpen, onClose }) => {
             <button
               onClick={handleUpload}
               disabled={isUploading || pendingCount === 0}
-              className="flex items-center gap-2 px-5 py-2 text-sm font-medium bg-brand hover:bg-brand-strong text-ink-invert rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-brand/15"
+              className="flex items-center gap-2 px-5 py-2 text-sm font-medium bg-brand hover:bg-brand-strong text-on-brand rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-brand/15"
             >
               {isUploading ? (
                 <><Loader2 className="w-4 h-4 animate-spin" /> Uploading…</>

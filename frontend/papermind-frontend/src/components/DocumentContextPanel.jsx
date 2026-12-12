@@ -5,17 +5,17 @@ import {
 } from 'lucide-react';
 import { useDocumentStore } from '../store/documentStore';
 import { useConversationStore } from '../store/conversationStore';
-import type { DocumentStatus } from '../types';
+
 import { clsx } from 'clsx';
 
-function formatBytes(bytes?: number | null): string {
+function formatBytes(bytes) {
   if (bytes == null) return '—';
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function shortDate(iso?: string | null): string {
+function shortDate(iso) {
   if (!iso) return '—';
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
   if (days <= 0) return 'Today';
@@ -24,14 +24,14 @@ function shortDate(iso?: string | null): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-const STATUS_TONE: Record<DocumentStatus, { label: string; icon: React.ReactNode; className: string }> = {
+const STATUS_TONE = {
   INDEXED: { label: 'Indexed', icon: <CheckCircle2 className="w-4 h-4" />, className: 'text-ok' },
   PROCESSING: { label: 'Indexing', icon: <Loader2 className="w-4 h-4 animate-spin" />, className: 'text-brand' },
   UPLOADING: { label: 'Queued', icon: <Clock className="w-4 h-4" />, className: 'text-warn' },
   FAILED: { label: 'Failed', icon: <AlertCircle className="w-4 h-4" />, className: 'text-danger' },
 };
 
-const StatCard: React.FC<{ icon: React.ReactNode; value: React.ReactNode; label: string; tone?: string }> = ({
+const StatCard = ({
   icon, value, label, tone,
 }) => (
   <div className="bg-surface border border-line rounded-xl p-3">
@@ -42,7 +42,7 @@ const StatCard: React.FC<{ icon: React.ReactNode; value: React.ReactNode; label:
 );
 
 //  Every action here is a real question sent through /chat — nothing is a placeholder.
-const QUICK_ACTIONS: { label: string; icon: React.FC<{ className?: string }>; question: string }[] = [
+const QUICK_ACTIONS = [
   {
     label: 'Summarize document',
     icon: Sparkles,
@@ -71,7 +71,7 @@ const QUICK_ACTIONS: { label: string; icon: React.FC<{ className?: string }>; qu
 ];
 
 /** Right rail: facts about what is in scope, plus one-click questions about it. */
-const DocumentContextPanel: React.FC = () => {
+const DocumentContextPanel = () => {
   const { documents, selectedDocumentId, setActiveTab } = useDocumentStore();
   const { setPendingQuestion } = useConversationStore();
 
@@ -82,7 +82,7 @@ const DocumentContextPanel: React.FC = () => {
   const totalChunks = documents.reduce((sum, d) => sum + (d.totalChunks ?? 0), 0);
   const totalBytes = documents.reduce((sum, d) => sum + (d.fileSize ?? 0), 0);
 
-  const ask = (question: string) => {
+  const ask = (question) => {
     setPendingQuestion(question);
     setActiveTab('chat');
   };

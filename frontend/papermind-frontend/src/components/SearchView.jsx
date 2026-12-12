@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { chatApi } from '../services/api';
 import { useDocumentStore } from '../store/documentStore';
-import type { CitationDto, SearchResultDto } from '../types';
+
 import { clsx } from 'clsx';
 import toast from 'react-hot-toast';
 
@@ -17,20 +17,20 @@ const SEARCH_TYPES = [
   { label: 'Definitions', icon: '📚', placeholder: 'Look up defined terms…', color: 'brandStrong' },
 ];
 
-const COLOR_MAP: Record<string, string> = {
-  brand: 'bg-brand text-ink-invert',
-  blue: 'bg-blue-600 text-ink',
+const COLOR_MAP = {
+  brand: 'bg-brand text-on-brand',
+  blue: 'bg-blue-600 text-on-brand',
   emerald: 'bg-emerald-600 text-ink',
-  brandStrong: 'bg-brand-strong text-ink-invert',
+  brandStrong: 'bg-brand-strong text-on-brand',
 };
 
-function getScoreColor(score: number) {
+function getScoreColor(score) {
   if (score >= 0.8) return { bar: 'bg-ok', badge: 'text-ok bg-emerald-400/10 border-emerald-400/20', label: 'High' };
-  if (score >= 0.6) return { bar: 'bg-warn', badge: 'text-warn bg-amber-400/10 border-amber-400/20', label: 'Med' };
-  return { bar: 'bg-red-500', badge: 'text-danger bg-red-400/10 border-red-400/20', label: 'Low' };
+  if (score >= 0.6) return { bar: 'bg-warn', badge: 'text-warn bg-warn-soft border-warn/20', label: 'Med' };
+  return { bar: 'bg-danger', badge: 'text-danger bg-danger-soft border-danger/20', label: 'Low' };
 }
 
-const ResultCard: React.FC<{ match: CitationDto; index: number }> = ({ match, index }) => {
+const ResultCard = ({ match, index }) => {
   const [expanded, setExpanded] = useState(false);
   const score = match.similarityScore ?? 0;
   const pct = (score * 100).toFixed(1);
@@ -111,11 +111,11 @@ const ResultCard: React.FC<{ match: CitationDto; index: number }> = ({ match, in
   );
 };
 
-const SearchView: React.FC = () => {
+const SearchView = () => {
   const { selectedDocumentId, documents, searchSeed, setSearchSeed } = useDocumentStore();
   const [query, setQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
-  const [results, setResults] = useState<SearchResultDto | null>(null);
+  const [results, setResults] = useState(null);
   const [topK, setTopK] = useState(10);
   const [minSimilarity, setMinSimilarity] = useState(0.3);
   const [selectedType, setSelectedType] = useState(0);
@@ -123,7 +123,7 @@ const SearchView: React.FC = () => {
 
   const selectedDoc = documents.find((d) => d.id === selectedDocumentId);
 
-  const runQuery = useCallback(async (text: string) => {
+  const runQuery = useCallback(async (text) => {
     const trimmed = text.trim();
     if (!trimmed) return;
 
@@ -136,9 +136,9 @@ const SearchView: React.FC = () => {
         similaritySearch: minSimilarity,
       });
       setResults(res.data);
-    } catch (err: unknown) {
+    } catch (err) {
       const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err )?.response?.data?.message ||
         (err instanceof Error ? err.message : 'Search failed');
       toast.error(msg);
     } finally {
@@ -232,7 +232,7 @@ const SearchView: React.FC = () => {
           <button
             onClick={handleSearch}
             disabled={!query.trim() || isSearching}
-            className="flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-strong disabled:opacity-40 text-ink-invert text-sm font-medium rounded-xl transition-all shadow-sm shadow-brand/25"
+            className="flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-strong disabled:opacity-40 text-on-brand text-sm font-medium rounded-xl transition-all shadow-sm shadow-brand/25"
           >
             {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
             Search

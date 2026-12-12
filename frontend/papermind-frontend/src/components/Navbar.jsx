@@ -4,25 +4,22 @@ import { useNavigate } from 'react-router-dom';
 import { useDocumentStore } from '../store/documentStore';
 import { useAuthStore } from '../store/authStore';
 import { clsx } from 'clsx';
-
-interface NavbarProps {
-  onUploadClick: () => void;
-}
+import ThemeToggle from './ThemeToggle';
 
 /** Application top bar: identity, a global semantic search box, upload, account. */
-const Navbar: React.FC<NavbarProps> = ({ onUploadClick }) => {
+const Navbar = ({ onUploadClick }) => {
   const { setActiveTab, setSearchSeed, isSidebarOpen, setIsSidebarOpen, documents } = useDocumentStore();
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const menuRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
+  const menuRef = useRef(null);
+  const searchRef = useRef(null);
 
   useEffect(() => {
-    const onClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setIsMenuOpen(false);
+    const onClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target )) setIsMenuOpen(false);
     };
     document.addEventListener('mousedown', onClickOutside);
     return () => document.removeEventListener('mousedown', onClickOutside);
@@ -30,7 +27,7 @@ const Navbar: React.FC<NavbarProps> = ({ onUploadClick }) => {
 
   // ⌘K / Ctrl+K focuses search, like the rest of the world
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         searchRef.current?.focus();
@@ -66,7 +63,7 @@ const Navbar: React.FC<NavbarProps> = ({ onUploadClick }) => {
         </button>
 
         <div className="w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-sm shadow-brand/20">
-          <FileStack className="w-[18px] h-[18px] text-ink-invert" />
+          <FileStack className="w-[18px] h-[18px] text-on-brand" />
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[17px] font-bold text-ink tracking-tight">PaperMind</span>
@@ -96,9 +93,11 @@ const Navbar: React.FC<NavbarProps> = ({ onUploadClick }) => {
 
       {/* actions */}
       <div className="flex items-center gap-2 flex-shrink-0 ml-auto">
+        <ThemeToggle />
+
         <button
           onClick={onUploadClick}
-          className="flex items-center gap-2 h-10 px-4 bg-brand hover:bg-brand-strong text-ink-invert text-sm font-semibold rounded-xl transition-colors shadow-sm shadow-brand/20 cursor-pointer"
+          className="flex items-center gap-2 h-10 px-4 bg-brand hover:bg-brand-strong text-on-brand text-sm font-semibold rounded-xl transition-colors shadow-sm shadow-brand/20 cursor-pointer"
         >
           <Upload className="w-4 h-4" />
           <span className="hidden sm:inline">Upload</span>

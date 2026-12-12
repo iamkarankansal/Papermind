@@ -1,49 +1,17 @@
 import { create } from 'zustand';
-import type { Conversation, ConversationMessage } from '../types';
+
 import { conversationApi } from '../services/conversationApi';
 import { useAuthStore } from './authStore';
-
-interface ConversationState {
-  conversations: Conversation[];
-  activeConversationId: string;
-  messages: Record<string, ConversationMessage[]>;
-  streamingMode: boolean;
-  isLoadingChats: boolean;
-  // a question handed over from the Quick Actions panel to the chat view
-  pendingQuestion: string | null;
-
-  setPendingQuestion: (question: string | null) => void;
-  setStreamingMode: (mode: boolean) => void;
-  loadChats: () => Promise<void>;
-  refreshConversations: () => Promise<void>;
-  selectChat: (id: string) => Promise<void>;
-  newChat: () => void;
-  deleteChat: (id: string) => Promise<void>;
-  renameChat: (id: string, newTitle: string) => Promise<void>;
-  appendMessage: (
-    conversationId: string,
-    message: ConversationMessage,
-    customTitle?: string
-  ) => Promise<void>;
-  updateLastMessageContent: (conversationId: string, messageId: string, content: string, isStreaming?: boolean) => void;
-  updateMessageMetadata: (
-    conversationId: string,
-    messageId: string,
-    updates: Partial<ConversationMessage>
-  ) => Promise<void>;
-  getActiveMessages: () => ConversationMessage[];
-  reset: () => void;
-}
 
 const getUserId = () => useAuthStore.getState().user?.id || 'anonymous';
 
 // The only thing still kept per-browser: the streaming toggle. Everything else is server state.
-const getPrefKey = (userId: string | number) => `papermind:${userId}:streamingMode`;
+const getPrefKey = (userId) => `papermind:${userId}:streamingMode`;
 
-const readPref = (userId: string | number): boolean | null => {
+const readPref = (userId) => {
   try {
     const raw = localStorage.getItem(getPrefKey(userId));
-    return raw === null ? null : (JSON.parse(raw) as boolean);
+    return raw === null ? null : (JSON.parse(raw) );
   } catch {
     return null;
   }
@@ -51,7 +19,7 @@ const readPref = (userId: string | number): boolean | null => {
 
 const initialConversationId = crypto.randomUUID();
 
-export const useConversationStore = create<ConversationState>((set, get) => ({
+export const useConversationStore = create((set, get) => ({
   conversations: [],
   activeConversationId: initialConversationId,
   messages: {},
@@ -59,9 +27,9 @@ export const useConversationStore = create<ConversationState>((set, get) => ({
   isLoadingChats: false,
   pendingQuestion: null,
 
-  setPendingQuestion: (question: string | null) => set({ pendingQuestion: question }),
+  setPendingQuestion: (question) => set({ pendingQuestion: question }),
 
-  setStreamingMode: (mode: boolean) => {
+  setStreamingMode: (mode) => {
     try {
       localStorage.setItem(getPrefKey(getUserId()), JSON.stringify(mode));
     } catch {
@@ -104,7 +72,7 @@ export const useConversationStore = create<ConversationState>((set, get) => ({
     }
   },
 
-  selectChat: async (id: string) => {
+  selectChat: async (id) => {
     set({ activeConversationId: id });
 
     // already in memory (just chatted in it) - keep the richer local copy
@@ -128,7 +96,7 @@ export const useConversationStore = create<ConversationState>((set, get) => ({
     }));
   },
 
-  deleteChat: async (id: string) => {
+  deleteChat: async (id) => {
     try {
       await conversationApi.remove(id);
     } catch (err) {
@@ -159,7 +127,7 @@ export const useConversationStore = create<ConversationState>((set, get) => ({
     });
   },
 
-  renameChat: async (id: string, newTitle: string) => {
+  renameChat: async (id, newTitle) => {
     const trimmed = newTitle.trim();
     if (!trimmed) return;
 
@@ -182,13 +150,13 @@ export const useConversationStore = create<ConversationState>((set, get) => ({
 
   // Local/optimistic only: the backend persists every USER and ASSISTANT turn itself
   // through JpaChatMemory, so writing them again from here would duplicate rows.
-  appendMessage: async (conversationId: string, message: ConversationMessage, customTitle?: string) => {
+  appendMessage: async (conversationId, message, customTitle) => {
     const currentMsgs = get().messages[conversationId] || [];
     const updatedMsgs = [...currentMsgs, message];
 
     const now = new Date().toISOString();
     const existingChat = get().conversations.find((c) => c.id === conversationId);
-    let updatedChat: Conversation;
+    let updatedChat;
 
     if (!existingChat) {
       const rawTitle = customTitle || message.content || 'New Chat';
@@ -212,7 +180,7 @@ export const useConversationStore = create<ConversationState>((set, get) => ({
     });
   },
 
-  updateLastMessageContent: (conversationId: string, messageId: string, content: string, isStreaming = true) => {
+  updateLastMessageContent: (conversationId, messageId, content, isStreaming = true) => {
     set((state) => {
       const chatMsgs = state.messages[conversationId] || [];
       const updated = chatMsgs.map((m) => (m.id === messageId ? { ...m, content, isStreaming } : m));
@@ -220,7 +188,7 @@ export const useConversationStore = create<ConversationState>((set, get) => ({
     });
   },
 
-  updateMessageMetadata: async (conversationId: string, messageId: string, updates: Partial<ConversationMessage>) => {
+  updateMessageMetadata: async (conversationId, messageId, updates) => {
     set((state) => {
       const chatMsgs = state.messages[conversationId] || [];
       const updated = chatMsgs.map((m) => (m.id === messageId ? { ...m, ...updates } : m));

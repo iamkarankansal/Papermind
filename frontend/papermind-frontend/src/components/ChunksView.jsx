@@ -5,11 +5,11 @@ import {
 } from 'lucide-react';
 import { documentApi } from '../services/api';
 import { useDocumentStore } from '../store/documentStore';
-import type { CitationDto } from '../types';
+
 import { clsx } from 'clsx';
 import toast from 'react-hot-toast';
 
-const ChunkCard: React.FC<{ chunk: CitationDto; index: number }> = ({ chunk, index }) => {
+const ChunkCard = ({ chunk, index }) => {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const score = chunk.similarityScore != null ? chunk.similarityScore : null;
@@ -111,9 +111,9 @@ const ChunkCard: React.FC<{ chunk: CitationDto; index: number }> = ({ chunk, ind
   );
 };
 
-const ChunksView: React.FC = () => {
+const ChunksView = () => {
   const { selectedDocumentId, documents } = useDocumentStore();
-  const [chunks, setChunks] = useState<CitationDto[]>([]);
+  const [chunks, setChunks] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [textFilter, setTextFilter] = useState('');
@@ -135,22 +135,22 @@ const ChunksView: React.FC = () => {
     setIsLoading(true);
     try {
       const res = await documentApi.getChunks(selectedDocumentId, page, PAGE_SIZE);
-      const mapped: CitationDto[] = res.data.chunks.map((c, i) => ({
+      const mapped = res.data.chunks.map((c, i) => ({
         documentId: res.data.documentId,
         fileName: res.data.fileName,
         chunkIndex: c.chunkIndex ?? page * PAGE_SIZE + i,
         pageNumber: c.pageNumber,
         snippet: c.content,
-        similarityScore: null as unknown as number,
+        similarityScore: null ,
         metadata: {},
       }));
 
       setChunks((prev) => (page === 0 ? mapped : [...prev, ...mapped]));
       setTotal(res.data.totalChunks);
       setHasLoaded(true);
-    } catch (err: unknown) {
+    } catch (err) {
       const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err )?.response?.data?.message ||
         (err instanceof Error ? err.message : 'Failed to load chunks');
       toast.error(msg);
     } finally {
@@ -250,7 +250,7 @@ const ChunksView: React.FC = () => {
             {selectedDocumentId && (
               <button
                 onClick={() => loadChunks(0)}
-                className="flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-strong text-ink-invert text-sm font-medium rounded-xl transition-all shadow-sm shadow-brand/20"
+                className="flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-strong text-on-brand text-sm font-medium rounded-xl transition-all shadow-sm shadow-brand/20"
               >
                 <Layers className="w-4 h-4" /> Load chunks
               </button>

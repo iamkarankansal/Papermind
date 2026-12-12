@@ -7,28 +7,24 @@ import {
 import toast from 'react-hot-toast';
 import { useDocumentStore } from '../store/documentStore';
 import { documentApi } from '../services/api';
-import type { DocumentMetadataDto, DocumentStatus } from '../types';
+
 import ChatsPanel from './ChatsPanel';
 import { clsx } from 'clsx';
 
-interface SidebarProps {
-  onUploadClick: () => void;
-}
-
-function formatBytes(bytes: number): string {
+function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function fileIcon(contentType: string) {
+function fileIcon(contentType) {
   if (contentType.includes('pdf')) return <FileText className="w-4 h-4 text-danger" />;
   if (contentType.includes('word') || contentType.includes('document')) return <FileType className="w-4 h-4 text-brand" />;
   if (contentType.includes('csv') || contentType.includes('sheet')) return <FileSpreadsheet className="w-4 h-4 text-ok" />;
   return <File className="w-4 h-4 text-ink-muted" />;
 }
 
-const STATUS: Record<DocumentStatus, { label: string; icon: React.ReactNode; className: string }> = {
+const STATUS = {
   INDEXED: {
     label: 'Indexed',
     icon: <CheckCircle className="w-3 h-3" />,
@@ -51,7 +47,7 @@ const STATUS: Record<DocumentStatus, { label: string; icon: React.ReactNode; cla
   },
 };
 
-const StatusChip: React.FC<{ status: DocumentStatus }> = ({ status }) => {
+const StatusChip = ({ status }) => {
   const cfg = STATUS[status] ?? STATUS.INDEXED;
   return (
     <span className={clsx('inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md border', cfg.className)}>
@@ -60,7 +56,7 @@ const StatusChip: React.FC<{ status: DocumentStatus }> = ({ status }) => {
   );
 };
 
-const DocumentCard: React.FC<{ doc: DocumentMetadataDto }> = ({ doc }) => {
+const DocumentCard = ({ doc }) => {
   const { selectedDocumentId, setSelectedDocumentId, deleteDocument, reindexDocument } = useDocumentStore();
   const [expanded, setExpanded] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -79,9 +75,9 @@ const DocumentCard: React.FC<{ doc: DocumentMetadataDto }> = ({ doc }) => {
   const handleOpenOriginal = async () => {
     try {
       await documentApi.openOriginal(doc.id);
-    } catch (err: unknown) {
+    } catch (err) {
       const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err )?.response?.data?.message ||
         'Could not open the original file';
       toast.error(msg);
     }
@@ -174,19 +170,19 @@ const DocumentCard: React.FC<{ doc: DocumentMetadataDto }> = ({ doc }) => {
   );
 };
 
-const NAV: { id: 'chat' | 'search' | 'chunks'; label: string; icon: React.FC<{ className?: string }>; hint: string }[] = [
+const NAV = [
   { id: 'chat', label: 'Chat', icon: MessageSquare, hint: 'Ask across your documents' },
   { id: 'search', label: 'Search', icon: Search, hint: 'Semantic passage search' },
   { id: 'chunks', label: 'Chunks', icon: Layers, hint: 'Inspect the index' },
 ];
 
-const Sidebar: React.FC<SidebarProps> = ({ onUploadClick }) => {
+const Sidebar = ({ onUploadClick }) => {
   const {
     documents, isLoadingDocuments, fetchDocuments, activeTab, setActiveTab,
     isSidebarOpen, selectedDocumentId, setSelectedDocumentId,
   } = useDocumentStore();
 
-  const [panel, setPanel] = useState<'documents' | 'chats'>('documents');
+  const [panel, setPanel] = useState('documents');
 
   const indexed = documents.filter((d) => d.status === 'INDEXED').length;
 
@@ -224,7 +220,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onUploadClick }) => {
       {/* documents / chats */}
       <div className="px-3 pb-2">
         <div className="flex items-center gap-1 p-1 bg-surface-muted rounded-xl">
-          {(['documents', 'chats'] as const).map((p) => (
+          {(['documents', 'chats'] ).map((p) => (
             <button
               key={p}
               onClick={() => setPanel(p)}
@@ -278,7 +274,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onUploadClick }) => {
                 </p>
                 <button
                   onClick={onUploadClick}
-                  className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 bg-brand hover:bg-brand-strong text-ink-invert text-[11px] font-semibold rounded-lg transition-colors cursor-pointer"
+                  className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 bg-brand hover:bg-brand-strong text-on-brand text-[11px] font-semibold rounded-lg transition-colors cursor-pointer"
                 >
                   <Plus className="w-3 h-3" /> Upload a document
                 </button>

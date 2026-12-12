@@ -1,10 +1,4 @@
 import api from './api';
-import type {
-  ApiResponse,
-  ChatMessageDto,
-  Conversation,
-  ConversationMessage,
-} from '../types';
 
 /**
  * Chat history now comes from the backend (Postgres), not localStorage:
@@ -12,13 +6,13 @@ import type {
  * the citations that were attached to each answer.
  */
 export const conversationApi = {
-  list: async (): Promise<Conversation[]> => {
-    const { data } = await api.get<ApiResponse<Conversation[]>>('/conversations');
+  list: async () => {
+    const { data } = await api.get('/conversations');
     return data.data ?? [];
   },
 
-  getMessages: async (conversationId: string): Promise<ConversationMessage[]> => {
-    const { data } = await api.get<ApiResponse<ChatMessageDto[]>>(
+  getMessages: async (conversationId) => {
+    const { data } = await api.get(
       `/conversations/${conversationId}/messages`
     );
 
@@ -35,15 +29,15 @@ export const conversationApi = {
     }));
   },
 
-  rename: async (conversationId: string, title: string): Promise<Conversation> => {
-    const { data } = await api.patch<ApiResponse<Conversation>>(
+  rename: async (conversationId, title) => {
+    const { data } = await api.patch(
       `/conversations/${conversationId}`,
       { title }
     );
     return data.data;
   },
 
-  remove: async (conversationId: string): Promise<void> => {
-    await api.delete<ApiResponse<void>>(`/conversations/${conversationId}`);
+  remove: async (conversationId) => {
+    await api.delete(`/conversations/${conversationId}`);
   },
 };

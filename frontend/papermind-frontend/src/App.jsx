@@ -17,7 +17,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import Login from './pages/Login';
 import Register from './pages/Register';
 
-const Dashboard: React.FC = () => {
+const Dashboard = () => {
   const { activeTab, fetchDocuments } = useDocumentStore();
   const { loadChats } = useConversationStore();
   const token = useAuthStore((state) => state.token);
@@ -63,7 +63,7 @@ const Dashboard: React.FC = () => {
   );
 };
 
-const App: React.FC = () => {
+const App = () => {
   return (
     <ErrorBoundary>
       <BrowserRouter>
@@ -83,17 +83,17 @@ const App: React.FC = () => {
         position="bottom-right"
         toastOptions={{
           style: {
-            background: '#FFFFFF',
-            color: '#1C1917',
-            border: '1px solid #E8E3DA',
+            background: 'var(--color-surface)',
+            color: 'var(--color-ink)',
+            border: '1px solid var(--color-line)',
             borderRadius: '12px',
             fontSize: '14px',
           },
           success: {
-            iconTheme: { primary: '#15803D', secondary: '#FFFFFF' },
+            iconTheme: { primary: 'var(--color-ok)', secondary: 'var(--color-surface)' },
           },
           error: {
-            iconTheme: { primary: '#DC2626', secondary: '#FFFFFF' },
+            iconTheme: { primary: 'var(--color-danger)', secondary: 'var(--color-surface)' },
           },
         }}
       />

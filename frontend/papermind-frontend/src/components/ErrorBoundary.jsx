@@ -1,46 +1,37 @@
 import React, { Component } from 'react';
-import type { ErrorInfo, ReactNode } from 'react';
+
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 
-interface Props {
-  children: ReactNode;
-}
-
-interface State {
-  hasError: boolean;
-  error: Error | null;
-}
-
-export class ErrorBoundary extends Component<Props, State> {
-  public state: State = {
+export class ErrorBoundary extends Component {
+   state = {
     hasError: false,
     error: null,
   };
 
-  public static getDerivedStateFromError(error: Error): State {
+   static getDerivedStateFromError(error) {
     return { hasError: true, error };
   }
 
-  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+   componentDidCatch(error, errorInfo) {
     console.error('Uncaught error in component tree:', error, errorInfo);
   }
 
-  private handleReset = () => {
+   handleReset = () => {
     this.setState({ hasError: false, error: null });
     window.location.reload();
   };
 
-  private handleGoHome = () => {
+   handleGoHome = () => {
     this.setState({ hasError: false, error: null });
     window.location.href = '/';
   };
 
-  public render() {
+   render() {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-canvas flex items-center justify-center p-4 text-ink">
           <div className="max-w-md w-full bg-surface border border-line rounded-2xl p-6 shadow-2xl text-center space-y-5">
-            <div className="w-14 h-14 bg-danger-soft border border-red-500/20 text-danger rounded-2xl flex items-center justify-center mx-auto shadow-inner">
+            <div className="w-14 h-14 bg-danger-soft border border-danger/20 text-danger rounded-2xl flex items-center justify-center mx-auto shadow-inner">
               <AlertTriangle className="w-7 h-7" />
             </div>
 
@@ -62,7 +53,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="flex gap-3 justify-center pt-2">
               <button
                 onClick={this.handleReset}
-                className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-strong active:scale-95 text-ink-invert text-sm font-medium rounded-xl transition shadow-lg shadow-brand/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-strong active:scale-95 text-on-brand text-sm font-medium rounded-xl transition shadow-lg shadow-brand/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <RefreshCw className="w-4 h-4" />
                 Reload Application

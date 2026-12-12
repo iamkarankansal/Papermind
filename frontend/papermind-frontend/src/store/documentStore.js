@@ -1,35 +1,15 @@
 import { create } from 'zustand';
-import type { DocumentMetadataDto } from '../types';
+
 import { documentApi } from '../services/api';
 import toast from 'react-hot-toast';
 
-interface DocumentState {
-  documents: DocumentMetadataDto[];
-  selectedDocumentId: string | null;
-  isLoadingDocuments: boolean;
-  activeTab: 'chat' | 'search' | 'chunks';
-  isSidebarOpen: boolean;
-  // a query handed over from the top bar to the Search view
-  searchSeed: string | null;
-
-  setSelectedDocumentId: (id: string | null) => void;
-  setActiveTab: (tab: 'chat' | 'search' | 'chunks') => void;
-  setIsSidebarOpen: (v: boolean) => void;
-  setSearchSeed: (q: string | null) => void;
-  fetchDocuments: () => Promise<void>;
-  deleteDocument: (id: string) => Promise<void>;
-  reindexDocument: (id: string) => Promise<void>;
-  startStatusPolling: () => void;
-  reset: () => void;
-}
-
 // Indexing now happens on a background thread, so the document list is polled until
 // nothing is in flight. Kept outside the store: a timer is not UI state.
-let pollTimer: ReturnType<typeof setInterval> | null = null;
+let pollTimer = null;
 const POLL_MS = 2000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
 
-const isInFlight = (status: DocumentMetadataDto['status']) =>
+const isInFlight = (status) =>
   status === 'UPLOADING' || status === 'PROCESSING';
 
 const stopPolling = () => {
@@ -40,21 +20,21 @@ const stopPolling = () => {
 };
 
 const initialState = {
-  documents: [] as DocumentMetadataDto[],
-  selectedDocumentId: null as string | null,
+  documents: [] ,
+  selectedDocumentId: null ,
   isLoadingDocuments: false,
-  activeTab: 'chat' as const,
+  activeTab: 'chat' ,
   isSidebarOpen: true,
-  searchSeed: null as string | null,
+  searchSeed: null ,
 };
 
-export const useDocumentStore = create<DocumentState>((set) => ({
+export const useDocumentStore = create((set) => ({
   ...initialState,
 
-  setSelectedDocumentId: (id: string | null) => set({ selectedDocumentId: id }),
-  setActiveTab: (tab: 'chat' | 'search' | 'chunks') => set({ activeTab: tab }),
-  setIsSidebarOpen: (v: boolean) => set({ isSidebarOpen: v }),
-  setSearchSeed: (q: string | null) => set({ searchSeed: q }),
+  setSelectedDocumentId: (id) => set({ selectedDocumentId: id }),
+  setActiveTab: (tab) => set({ activeTab: tab }),
+  setIsSidebarOpen: (v) => set({ isSidebarOpen: v }),
+  setSearchSeed: (q) => set({ searchSeed: q }),
 
   fetchDocuments: async () => {
     set({ isLoadingDocuments: true });
@@ -99,21 +79,21 @@ export const useDocumentStore = create<DocumentState>((set) => ({
     }, POLL_MS);
   },
 
-  reindexDocument: async (id: string) => {
+  reindexDocument: async (id) => {
     try {
       await documentApi.reindex(id);
       toast.success('Re-indexing started');
       await useDocumentStore.getState().fetchDocuments();
       useDocumentStore.getState().startStatusPolling();
-    } catch (err: unknown) {
+    } catch (err) {
       const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err )?.response?.data?.message ||
         'Failed to start re-indexing';
       toast.error(msg);
     }
   },
 
-  deleteDocument: async (id: string) => {
+  deleteDocument: async (id) => {
     try {
       await documentApi.delete(id);
       set((state) => ({

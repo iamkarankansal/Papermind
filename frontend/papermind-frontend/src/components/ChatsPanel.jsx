@@ -5,10 +5,10 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { useConversationStore } from '../store/conversationStore';
 import { useDocumentStore } from '../store/documentStore';
-import type { Conversation } from '../types';
+
 import { clsx } from 'clsx';
 
-function formatRelativeTime(dateStr: string): string {
+function formatRelativeTime(dateStr) {
   try {
     const date = new Date(dateStr);
     const now = new Date();
@@ -25,7 +25,7 @@ function formatRelativeTime(dateStr: string): string {
   }
 }
 
-function getGroupLabel(dateStr: string): string {
+function getGroupLabel(dateStr) {
   try {
     const date = new Date(dateStr);
     const now = new Date();
@@ -42,7 +42,7 @@ function getGroupLabel(dateStr: string): string {
   }
 }
 
-const SkeletonChat: React.FC = () => (
+const SkeletonChat = () => (
   <div className="p-3 rounded-xl border border-line bg-surface/60 flex items-center gap-3 animate-pulse">
     <div className="w-7 h-7 rounded-lg bg-surface-muted flex-shrink-0" />
     <div className="flex-1 space-y-2">
@@ -52,17 +52,13 @@ const SkeletonChat: React.FC = () => (
   </div>
 );
 
-const ChatItem: React.FC<{
-  conversation: Conversation;
-  isActive: boolean;
-  onSelect: () => void;
-  onDelete: () => void;
-  onRename: (newTitle: string) => void;
-}> = ({ conversation, isActive, onSelect, onDelete, onRename }) => {
+const ChatItem
+
+ = ({ conversation, isActive, onSelect, onDelete, onRename }) => {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(conversation.title);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     if (isEditing) {
@@ -71,7 +67,7 @@ const ChatItem: React.FC<{
     }
   }, [isEditing]);
 
-  const handleDelete = (e: React.MouseEvent) => {
+  const handleDelete = (e) => {
     e.stopPropagation();
     if (confirmDelete) {
       onDelete();
@@ -82,13 +78,13 @@ const ChatItem: React.FC<{
     }
   };
 
-  const handleStartEdit = (e: React.MouseEvent) => {
+  const handleStartEdit = (e) => {
     e.stopPropagation();
     setEditTitle(conversation.title);
     setIsEditing(true);
   };
 
-  const handleSaveEdit = (e?: React.MouseEvent | React.FormEvent) => {
+  const handleSaveEdit = (e) => {
     if (e) e.stopPropagation();
     if (editTitle.trim() && editTitle.trim() !== conversation.title) {
       onRename(editTitle.trim());
@@ -96,17 +92,17 @@ const ChatItem: React.FC<{
     setIsEditing(false);
   };
 
-  const handleCancelEdit = (e: React.MouseEvent) => {
+  const handleCancelEdit = (e) => {
     e.stopPropagation();
     setEditTitle(conversation.title);
     setIsEditing(false);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       handleSaveEdit();
     } else if (e.key === 'Escape') {
-      handleCancelEdit(e as unknown as React.MouseEvent);
+      handleCancelEdit(e );
     }
   };
 
@@ -207,7 +203,7 @@ const ChatItem: React.FC<{
   );
 };
 
-export const ChatsPanel: React.FC = () => {
+export const ChatsPanel = () => {
   const {
     conversations,
     activeConversationId,
@@ -225,7 +221,7 @@ export const ChatsPanel: React.FC = () => {
     setActiveTab('chat');
   };
 
-  const handleSelectChat = (id: string) => {
+  const handleSelectChat = (id) => {
     selectChat(id);
     setActiveTab('chat');
   };
@@ -239,7 +235,7 @@ export const ChatsPanel: React.FC = () => {
 
   // Group by date
   const groupedConversations = useMemo(() => {
-    const groups: Record<string, Conversation[]> = {
+    const groups = {
       Today: [],
       Yesterday: [],
       'Previous 7 Days': [],
@@ -255,7 +251,7 @@ export const ChatsPanel: React.FC = () => {
     return groups;
   }, [filteredConversations]);
 
-  const groupKeys = ['Today', 'Yesterday', 'Previous 7 Days', 'Older'] as const;
+  const groupKeys = ['Today', 'Yesterday', 'Previous 7 Days', 'Older'] ;
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
@@ -264,7 +260,7 @@ export const ChatsPanel: React.FC = () => {
         <button
           onClick={handleNewChat}
           aria-label="Start a new chat"
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-strong active:scale-[0.98] text-ink-invert text-xs sm:text-sm font-medium rounded-xl transition-all shadow-lg shadow-brand/15 hover:shadow-brand/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-strong active:scale-[0.98] text-on-brand text-xs sm:text-sm font-medium rounded-xl transition-all shadow-lg shadow-brand/15 hover:shadow-brand/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <Plus className="w-4 h-4" />
           <span>New Chat</span>

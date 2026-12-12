@@ -1,27 +1,18 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { UserDto } from '../types';
+
 import { authApi } from '../services/authApi';
 import { useDocumentStore } from './documentStore';
 import { useConversationStore } from './conversationStore';
 
-interface AuthState {
-  user: UserDto | null;
-  token: string | null;
-  isLoading: boolean;
-  login: (username: string, password: string) => Promise<void>;
-  register: (username: string, email: string, password: string) => Promise<UserDto>;
-  logout: () => void;
-}
-
-export const useAuthStore = create<AuthState>()(
+export const useAuthStore = create()(
   persist(
     (set) => ({
       user: null,
       token: null,
       isLoading: false,
 
-      login: async (username: string, password: string) => {
+      login: async (username, password) => {
         set({ isLoading: true });
         try {
           const response = await authApi.login({ username, password });
@@ -36,7 +27,7 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      register: async (username: string, email: string, password: string) => {
+      register: async (username, email, password) => {
         set({ isLoading: true });
         try {
           const userDto = await authApi.register({ username, email, password });
@@ -52,7 +43,7 @@ export const useAuthStore = create<AuthState>()(
         // Chat history lives in the database now, so logging out must NOT delete it.
         // Only local UI preferences are cleared here.
         try {
-          const keysToRemove: string[] = [];
+          const keysToRemove = [];
           for (let i = 0; i < localStorage.length; i++) {
             const key = localStorage.key(i);
             if (key && (key.startsWith('papermind:') || key.startsWith('papermind-chats-') || key.startsWith('papermind-pref-'))) {

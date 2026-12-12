@@ -21,7 +21,7 @@ import {
 import { chatApi, documentApi } from '../services/api';
 import { useDocumentStore } from '../store/documentStore';
 import { useConversationStore } from '../store/conversationStore';
-import type { ConversationMessage, CitationDto, StreamFrame } from '../types';
+
 import { clsx } from 'clsx';
 import toast from 'react-hot-toast';
 
@@ -34,7 +34,7 @@ const SUGGESTIONS = [
 ];
 
 /* ─── Prism token-to-React renderer (safe, no dangerouslySetInnerHTML) ─── */
-function renderPrismTokens(tokens: (string | Prism.Token)[], keyPrefix = ''): React.ReactNode[] {
+function renderPrismTokens(tokens, keyPrefix = '') {
   return tokens.map((token, idx) => {
     const key = `${keyPrefix}-${idx}`;
     if (typeof token === 'string') {
@@ -51,7 +51,7 @@ function renderPrismTokens(tokens: (string | Prism.Token)[], keyPrefix = ''): Re
     if (Array.isArray(token.content)) {
       return (
         <span key={key} className={className}>
-          {renderPrismTokens(token.content as (string | Prism.Token)[], key)}
+          {renderPrismTokens(token.content , key)}
         </span>
       );
     }
@@ -64,7 +64,7 @@ function renderPrismTokens(tokens: (string | Prism.Token)[], keyPrefix = ''): Re
 }
 
 /* ─── Code block component ────────────────────────────────────────── */
-const CodeBlock: React.FC<{ language: string; code: string }> = ({ language, code }) => {
+const CodeBlock = ({ language, code }) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -91,7 +91,7 @@ const CodeBlock: React.FC<{ language: string; code: string }> = ({ language, cod
         </div>
         <button
           onClick={handleCopy}
-          className="flex items-center gap-1.5 text-[11px] text-[#A8A29E] hover:text-white px-2 py-1 rounded bg-[var(--color-code-line)] hover:bg-[#4A443C] transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 text-[11px] text-[#A8A29E] hover:text-[#FAF8F5] px-2 py-1 rounded bg-[var(--color-code-line)] hover:bg-[#4A443C] transition-colors cursor-pointer"
         >
           {copied ? <Check className="w-3.5 h-3.5 text-ok" /> : <Copy className="w-3.5 h-3.5" />}
           <span>{copied ? 'Copied!' : 'Copy'}</span>
@@ -107,7 +107,7 @@ const CodeBlock: React.FC<{ language: string; code: string }> = ({ language, cod
 };
 
 /* ─── ReactMarkdown Renderer ──────────────────────────────────────── */
-const MarkdownContent: React.FC<{ content: string; isStreaming?: boolean }> = ({ content, isStreaming }) => {
+const MarkdownContent = ({ content, isStreaming }) => {
   return (
     <div className="text-sm leading-relaxed overflow-hidden text-ink-soft space-y-2">
       <ReactMarkdown
@@ -213,7 +213,7 @@ const MarkdownContent: React.FC<{ content: string; isStreaming?: boolean }> = ({
 };
 
 /* ─── Citation card ─────────────────────────────────────────────── */
-const CitationCard: React.FC<{ citation: CitationDto; index: number }> = ({ citation, index }) => {
+const CitationCard = ({ citation, index }) => {
   const [expanded, setExpanded] = useState(false);
   const [opening, setOpening] = useState(false);
 
@@ -223,9 +223,9 @@ const CitationCard: React.FC<{ citation: CitationDto; index: number }> = ({ cita
     setOpening(true);
     try {
       await documentApi.openOriginal(citation.documentId, citation.pageNumber);
-    } catch (err: unknown) {
+    } catch (err) {
       const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err )?.response?.data?.message ||
         'Could not open the source file';
       toast.error(msg);
     } finally {
@@ -234,11 +234,11 @@ const CitationCard: React.FC<{ citation: CitationDto; index: number }> = ({ cita
   };
   const score = citation.similarityScore ?? 0;
   const pct = (score * 100).toFixed(0);
-  const barColor = score >= 0.8 ? 'bg-ok' : score >= 0.6 ? 'bg-warn' : 'bg-red-500';
+  const barColor = score >= 0.8 ? 'bg-ok' : score >= 0.6 ? 'bg-warn' : 'bg-danger';
   const textColor = score >= 0.8 ? 'text-ok' : score >= 0.6 ? 'text-warn' : 'text-danger';
 
   const ext = citation.fileName?.split('.').pop()?.toLowerCase();
-  const extColors: Record<string, string> = { pdf: 'text-danger', docx: 'text-ink-soft', csv: 'text-ok', md: 'text-brand' };
+  const extColors = { pdf: 'text-danger', docx: 'text-ink-soft', csv: 'text-ok', md: 'text-brand' };
 
   return (
     <div className="border border-line rounded-xl overflow-hidden bg-canvas hover:border-line-strong transition-colors">
@@ -287,7 +287,7 @@ const CitationCard: React.FC<{ citation: CitationDto; index: number }> = ({ cita
 };
 
 /* ─── Message bubble ────────────────────────────────────────────── */
-const MessageBubble: React.FC<{ message: ConversationMessage }> = ({ message }) => {
+const MessageBubble = ({ message }) => {
   const isUser = message.messageType === 'USER';
   const [showCitations, setShowCitations] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -325,7 +325,7 @@ const MessageBubble: React.FC<{ message: ConversationMessage }> = ({ message }) 
         <div className={clsx(
           'rounded-2xl px-4 py-3 text-sm',
           isUser
-            ? 'bg-brand text-ink-invert rounded-tr-sm shadow-sm shadow-brand/15'
+            ? 'bg-brand text-on-brand rounded-tr-sm shadow-sm shadow-brand/15'
             : 'bg-surface border border-line rounded-tl-sm shadow-[var(--shadow-card)]'
         )}>
           {isUser ? (
@@ -401,12 +401,12 @@ const MessageBubble: React.FC<{ message: ConversationMessage }> = ({ message }) 
               className="flex items-center gap-1.5 text-xs text-brand hover:text-brand transition-colors cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5" />
-              {message.citations!.length} source{message.citations!.length > 1 ? 's' : ''}
+              {message.citations.length} source{message.citations.length > 1 ? 's' : ''}
               {showCitations ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
             {showCitations && (
               <div className="mt-2 space-y-1.5 animate-fade-in">
-                {message.citations!.map((c, i) => (
+                {message.citations.map((c, i) => (
                   <CitationCard key={i} citation={c} index={i} />
                 ))}
               </div>
@@ -435,7 +435,7 @@ const TypingIndicator = () => (
 );
 
 /* ─── Main ChatView ──────────────────────────────────────────────── */
-const ChatView: React.FC = () => {
+const ChatView = () => {
   const { selectedDocumentId, documents } = useDocumentStore();
   const {
     activeConversationId,
@@ -458,11 +458,11 @@ const ChatView: React.FC = () => {
   const [isStreaming, setIsStreaming] = useState(false);
   const [showTemplates, setShowTemplates] = useState(true);
 
-  const abortRef = useRef<AbortController | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef(null);
+  const bottomRef = useRef(null);
+  const chatContainerRef = useRef(null);
   const shouldAutoScrollRef = useRef(true);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const inputRef = useRef(null);
 
   const selectedDoc = documents.find((d) => d.id === selectedDocumentId);
 
@@ -485,7 +485,7 @@ const ChatView: React.FC = () => {
      grounding flag, then "token" frames, then "done". Citations no longer come from a
      second similarity search, so a streamed question costs exactly one retrieval and the
      sources shown are the chunks the model actually received. */
-  const sendStreaming = useCallback(async (question: string, convId: string) => {
+  const sendStreaming = useCallback(async (question, convId) => {
     const assistantMsgId = crypto.randomUUID();
     const startTime = Date.now();
 
@@ -530,23 +530,23 @@ const ChatView: React.FC = () => {
       const decoder = new TextDecoder();
       let buffer = '';
       let accumulated = '';
-      let citations: CitationDto[] | undefined;
-      let grounded: boolean | undefined;
-      let weakMatch: boolean | undefined;
-      let topSimilarity: number | null | undefined;
-      let serverTimeMs: number | undefined;
+      let citations;
+      let grounded;
+      let weakMatch;
+      let topSimilarity;
+      let serverTimeMs;
       let streamEnded = false;
       let lastRenderTime = 0;
       const THROTTLE_MS = 35; // avoid a React render per token
 
-      const flushUpdate = (streaming: boolean) => {
+      const flushUpdate = (streaming) => {
         updateLastMessageContent(convId, assistantMsgId, accumulated, streaming);
         if (shouldAutoScrollRef.current) {
           bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
         }
       };
 
-      const handleFrame = (raw: string) => {
+      const handleFrame = (raw) => {
         const text = raw.trim();
         if (!text) return;
 
@@ -556,9 +556,9 @@ const ChatView: React.FC = () => {
           return;
         }
 
-        let frame: StreamFrame;
+        let frame;
         try {
-          frame = JSON.parse(text) as StreamFrame;
+          frame = JSON.parse(text) ;
         } catch {
           accumulated += raw;
           return;
@@ -581,7 +581,7 @@ const ChatView: React.FC = () => {
         }
       };
 
-      const drainBlock = (block: string) => {
+      const drainBlock = (block) => {
         const dataLines = block
           .split(/\r?\n/)
           .filter((line) => line.startsWith('data:'))
@@ -635,8 +635,8 @@ const ChatView: React.FC = () => {
         isStreaming: false,
       });
 
-    } catch (err: unknown) {
-      if ((err as Error).name === 'AbortError') {
+    } catch (err) {
+      if ((err ).name === 'AbortError') {
         updateLastMessageContent(convId, assistantMsgId, 'Response generation stopped.', false);
       } else {
         const msg = err instanceof Error ? err.message : 'Stream failed';
@@ -650,7 +650,7 @@ const ChatView: React.FC = () => {
   }, [selectedDocumentId, appendMessage, updateLastMessageContent, updateMessageMetadata]);
 
   /* ── Normal query handler ── */
-  const sendNormal = useCallback(async (question: string, convId: string) => {
+  const sendNormal = useCallback(async (question, convId) => {
     setIsLoading(true);
     try {
       const res = await chatApi.query({
@@ -671,7 +671,7 @@ const ChatView: React.FC = () => {
         topSimilarity: res.data.topSimilarity,
         createdAt: new Date().toISOString(),
       });
-    } catch (err: unknown) {
+    } catch (err) {
       const msg = err instanceof Error ? err.message : 'Something went wrong';
       toast.error(msg);
       await appendMessage(convId, {
@@ -686,12 +686,12 @@ const ChatView: React.FC = () => {
   }, [selectedDocumentId, appendMessage]);
 
   /* ── Send dispatcher ── */
-  const sendMessage = useCallback(async (question: string) => {
+  const sendMessage = useCallback(async (question) => {
     if (!question.trim() || isLoading || isStreaming) return;
     setShowTemplates(false);
 
     const convId = activeConversationId || crypto.randomUUID();
-    const userMsg: ConversationMessage = {
+    const userMsg = {
       id: crypto.randomUUID(),
       messageType: 'USER',
       content: question.trim(),
@@ -782,7 +782,7 @@ const ChatView: React.FC = () => {
           <div className="animate-fade-in max-w-xl mx-auto pt-6">
             <div className="text-center">
               <div className="w-12 h-12 mx-auto rounded-2xl bg-brand flex items-center justify-center shadow-sm shadow-brand/20 mb-4">
-                <Bot className="w-6 h-6 text-ink-invert" />
+                <Bot className="w-6 h-6 text-on-brand" />
               </div>
               <h2 className="text-lg font-bold text-ink">Ask your documents</h2>
               <p className="text-[13px] text-ink-muted leading-relaxed max-w-sm mx-auto mt-1.5">
@@ -875,7 +875,7 @@ const ChatView: React.FC = () => {
             <button
               onClick={() => sendMessage(input)}
               disabled={!input.trim() || isBusy}
-              className="flex-shrink-0 p-2 bg-brand hover:bg-brand-strong disabled:opacity-40 disabled:cursor-not-allowed text-ink-invert rounded-xl transition-all shadow-sm shadow-brand/20 cursor-pointer"
+              className="flex-shrink-0 p-2 bg-brand hover:bg-brand-strong disabled:opacity-40 disabled:cursor-not-allowed text-on-brand rounded-xl transition-all shadow-sm shadow-brand/20 cursor-pointer"
             >
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </button>

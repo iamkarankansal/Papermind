@@ -8,14 +8,14 @@ import { useDocumentStore } from '../store/documentStore';
 import { documentApi } from '../services/api';
 import { clsx } from 'clsx';
 
-function formatBytes(bytes?: number | null): string {
+function formatBytes(bytes) {
   if (bytes == null) return '—';
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function relativeDate(iso?: string | null): string {
+function relativeDate(iso) {
   if (!iso) return '—';
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
   if (days <= 0) return 'today';
@@ -24,7 +24,7 @@ function relativeDate(iso?: string | null): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-const TABS: { id: 'chat' | 'search' | 'chunks'; label: string; icon: React.FC<{ className?: string }> }[] = [
+const TABS = [
   { id: 'chat', label: 'Chat', icon: MessageSquare },
   { id: 'search', label: 'Search', icon: SearchIcon },
   { id: 'chunks', label: 'Chunks', icon: Layers },
@@ -34,20 +34,20 @@ const TABS: { id: 'chat' | 'search' | 'chunks'; label: string; icon: React.FC<{ 
  * Header of the working area: which document is in scope, what state it is in,
  * and the view tabs. With nothing selected it describes the whole corpus.
  */
-const DocumentHeader: React.FC = () => {
+const DocumentHeader = () => {
   const {
     documents, selectedDocumentId, activeTab, setActiveTab, deleteDocument, reindexDocument,
   } = useDocumentStore();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [opening, setOpening] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef(null);
 
   const doc = documents.find((d) => d.id === selectedDocumentId);
 
   useEffect(() => {
-    const onClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false);
+    const onClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target )) setMenuOpen(false);
     };
     document.addEventListener('mousedown', onClickOutside);
     return () => document.removeEventListener('mousedown', onClickOutside);
@@ -58,9 +58,9 @@ const DocumentHeader: React.FC = () => {
     setOpening(true);
     try {
       await documentApi.openOriginal(doc.id);
-    } catch (err: unknown) {
+    } catch (err) {
       const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err )?.response?.data?.message ||
         'Could not open the original file';
       toast.error(msg);
     } finally {

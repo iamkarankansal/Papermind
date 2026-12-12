@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` utilities follow the app toggle, not just the OS setting */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ─────────────────────────────────────────────────────────────
    PaperMind design tokens
    A warm, light, document-first palette. Everything in the app
@@ -29,6 +32,7 @@
   --color-brand-soft: #FDEFE4;
   --color-brand-ring: #F6CBA6;
   --color-primary: #EA6A17;
+  --color-on-brand: #FFFFFF;
 
   /* semantic */
   --color-ok: #15803D;
@@ -47,12 +51,63 @@
   --shadow-raised: 0 4px 6px -2px rgb(28 25 23 / 0.05), 0 12px 20px -8px rgb(28 25 23 / 0.12);
 }
 
+/* non-color tokens used by plain CSS below */
+:root {
+  --scroll-thumb: #DED8CE;
+  --scroll-thumb-hover: #C9C1B4;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Dark theme: same token names, warm charcoal values.
+   Toggled by <html data-theme="dark"> (see store/themeStore.ts).
+   ───────────────────────────────────────────────────────────── */
+:root[data-theme="dark"] {
+  --color-canvas: #141210;
+  --color-surface: #1C1A17;
+  --color-surface-muted: #25221E;
+  --color-surface-sunken: #2D2925;
+
+  --color-line: #35302A;
+  --color-line-strong: #4A433B;
+
+  --color-ink: #F3EFE8;
+  --color-ink-soft: #D9D2C7;
+  --color-ink-muted: #A59D92;
+  --color-ink-faint: #776F66;
+  --color-ink-invert: #1C1917;
+
+  --color-brand: #F07A2A;
+  --color-brand-strong: #FF9550;
+  --color-brand-soft: #3A2516;
+  --color-brand-ring: #6E3D1C;
+  --color-primary: #F07A2A;
+  --color-on-brand: #FFFFFF;
+
+  --color-ok: #4ADE80;
+  --color-ok-soft: #12271A;
+  --color-warn: #FBBF24;
+  --color-warn-soft: #2E2410;
+  --color-danger: #F87171;
+  --color-danger-soft: #341B1B;
+
+  --color-code: #0E0D0B;
+  --color-code-bar: #1A1815;
+  --color-code-line: #2E2A25;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.4);
+  --shadow-raised: 0 4px 6px -2px rgb(0 0 0 / 0.4), 0 12px 24px -8px rgb(0 0 0 / 0.6);
+
+  --scroll-thumb: #3A352F;
+  --scroll-thumb-hover: #4D463E;
+}
+
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background-color: #FAF8F5;
-  color: #1C1917;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -61,8 +116,8 @@ body {
 /* ─── Scrollbars ─── */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #DED8CE; border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
-::-webkit-scrollbar-thumb:hover { background: #C9C1B4; background-clip: content-box; }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: content-box; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -98,7 +153,7 @@ body {
 .typing-dot {
   width: 6px;
   height: 6px;
-  background: #EA6A17;
+  background: var(--color-brand);
   border-radius: 50%;
   display: inline-block;
   animation: bounce 1.4s infinite ease-in-out;
@@ -121,7 +176,7 @@ body {
   display: inline-block;
   width: 2px;
   height: 1em;
-  background: #EA6A17;
+  background: var(--color-brand);
   margin-left: 2px;
   vertical-align: text-bottom;
   border-radius: 1px;
@@ -130,17 +185,17 @@ body {
 
 /* ─── Skeleton ─── */
 .shimmer {
-  background: linear-gradient(90deg, #F5F2EC 25%, #EFEBE3 50%, #F5F2EC 75%);
+  background: linear-gradient(90deg, var(--color-surface-muted) 25%, var(--color-surface-sunken) 50%, var(--color-surface-muted) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
 
 /* ─── Cards ─── */
 .card {
-  background: #FFFFFF;
-  border: 1px solid #E8E3DA;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
   border-radius: 1rem;
-  box-shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 1px 3px rgb(28 25 23 / 0.06);
+  box-shadow: var(--shadow-card);
 }
 
 /* ─── Range input ─── */
@@ -148,20 +203,20 @@ input[type=range] { cursor: pointer; }
 input[type=range]::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9999px;
-  background: #E8E3DA;
+  background: var(--color-line);
 }
 input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #EA6A17;
+  background: var(--color-brand);
   margin-top: -5px;
-  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3px #EA6A17;
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-brand);
   transition: box-shadow 0.15s;
 }
 input[type=range]:hover::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #EA6A17;
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-brand);
 }
 
 /* ─── Prism syntax highlighting (on the dark code surface) ─── */
