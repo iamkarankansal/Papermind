@@ -1,57 +1,76 @@
-# Deploying PaperMind
+# Deploying PaperMind for free
 
-Setup used here (all free except the domain):
-
-| Part | Where | URL |
+| Part | Where (free plan) | You get |
 |---|---|---|
-| React frontend | Hostinger shared hosting | `https://YOURDOMAIN` |
-| Spring Boot API | Render (free web service, Docker) | `https://api.YOURDOMAIN` (or `papermind-api.onrender.com`) |
-| Postgres + pgvector | Neon (free) | — |
+| Postgres + pgvector | [Neon](https://neon.com) | managed DB, 0.5–1 GB |
+| Spring Boot API | [Render](https://render.com) web service (Docker) | `https://papermind-api.onrender.com` |
+| React frontend | [Vercel](https://vercel.com) | `https://papermind-<something>.vercel.app` |
+| LLM + embeddings | [Google Gemini API](https://aistudio.google.com) free tier (or OpenAI, paid) | API key |
 
-Free-tier catches: the Render API sleeps after 15 min idle and takes ~1 min to wake up on the first request.
-Render's disk is temporary, so uploaded *original files* (download/preview) disappear on restart; chunks,
-embeddings, users and chats live in Neon and are kept.
+No credit card is needed for any of these. Free-tier catches:
+- Render sleeps after 15 min with no traffic; the first request after that takes ~1 minute.
+- Render's disk is temporary: uploaded *original files* (download/preview) vanish on restart/redeploy.
+  Chunks, embeddings, users and chats are in Neon and stay.
+- Gemini free tier has per-minute/day limits (see AI Studio → Rate limits) and Google may use free-tier
+  prompts to improve its products. Don't upload private documents to the demo.
 
-## 1. Database: Neon
-1. Sign up at https://neon.com, create a project `papermind` (region: closest to Render's, e.g. Singapore / Frankfurt).
-2. SQL Editor → run:
+Do the steps in this order: the frontend URL is needed for CORS, the backend URL for the frontend.
+
+## 0. Push the code
+All deploy files (`Dockerfile`, `render.yaml`, `application-prod.yml`, `frontend/.../vercel.json`) must be on
+the `main` branch on GitHub.
+
+## 1. AI key (Gemini, free)
+1. Open https://aistudio.google.com/apikey, sign in with Google, **Create API key**. Copy it (starts with `AIza`).
+
+Using OpenAI instead (paid)? On Render set `AI_BASE_URL=https://api.openai.com/v1`,
+`AI_CHAT_MODEL=gpt-4o-mini`, `AI_EMBEDDING_MODEL=text-embedding-3-small`, `AI_API_KEY=sk-...`.
+Don't switch providers after uploading documents: old embeddings won't match. Re-upload instead.
+
+## 2. Database (Neon)
+1. Sign up at https://neon.com with GitHub. Create project `papermind`, Postgres 16/17, region Singapore
+   (or the same region you pick on Render).
+2. **SQL Editor** → run:
    ```sql
    CREATE EXTENSION IF NOT EXISTS vector;
    CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
    ```
-3. Dashboard → **Connect** → copy host, database, user, password. Build the JDBC URL:
-   `jdbc:postgresql://<host>/<database>?sslmode=require`
+3. **Connect** button → choose *Java* / or copy the parts of the connection string
+   `postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require` and turn it into:
+   - `DB_URL` = `jdbc:postgresql://HOST/DBNAME?sslmode=require`
+   - `DB_USER` = `USER`
+   - `DB_PASSWORD` = `PASSWORD`
 
-## 2. Backend: Render
-1. Sign up at https://render.com with GitHub.
-2. **New → Blueprint** → select the `Papermind` repo (it reads `render.yaml`).
-3. Fill the secrets:
-   - `DB_URL` = the JDBC URL above, `DB_USER`, `DB_PASSWORD` from Neon
-   - `OPENAI_API_KEY` = your OpenAI key
-   - `CORS_ALLOWED_ORIGINS` = `https://YOURDOMAIN,https://www.YOURDOMAIN`
-   - `JWT_SECRET` is generated automatically.
-4. Deploy. When it says *Live*, open `https://papermind-api.onrender.com/swagger-ui.html` to check.
-5. (Optional, nicer) Settings → Custom Domains → add `api.YOURDOMAIN`. Render shows a CNAME target.
+## 3. Backend (Render)
+1. Sign up at https://render.com with GitHub and allow access to the `Papermind` repo.
+2. **New → Blueprint** → select the repo → it reads `render.yaml` and shows service `papermind-api` (Free).
+3. Fill the values it asks for:
+   - `DB_URL`, `DB_USER`, `DB_PASSWORD` from step 2
+   - `AI_API_KEY` = Gemini key from step 1
+   - `CORS_ALLOWED_ORIGINS` = `https://*.vercel.app` for now (tighten it in step 5)
+   - `JWT_SECRET` is generated for you.
+4. **Apply**. The first build takes ~5–10 min. When the service says **Live**, open
+   `https://papermind-api.onrender.com/swagger-ui.html` (your exact URL is at the top of the service page).
 
-## 3. Domain: Hostinger
-1. Buy the domain in hPanel → Domains.
-2. Websites → **Add website** → use the new domain (your Unlimited plan allows many sites).
-3. If you added `api.YOURDOMAIN` on Render: hPanel → Domains → DNS → add
-   `CNAME  api  →  papermind-api.onrender.com`. Then click *Verify* in Render.
-4. hPanel → Security → SSL → install the free SSL for the domain.
+## 4. Frontend (Vercel)
+1. Sign up at https://vercel.com with GitHub → **Add New → Project** → import `Papermind`.
+2. **Root Directory**: `frontend/papermind-frontend` (Framework preset: Vite, detected automatically).
+3. **Environment Variables**: `VITE_API_BASE_URL` = your Render URL, e.g. `https://papermind-api.onrender.com`
+   (no trailing slash, no `/api/v1`).
+4. **Deploy**. You get `https://papermind-xxxx.vercel.app`. You can rename it in
+   Settings → Domains (e.g. `papermind-karan.vercel.app`) if the name is free.
 
-## 4. Frontend: Hostinger
-On your PC, in `frontend/papermind-frontend`:
-```powershell
-$env:VITE_API_BASE_URL="https://api.YOURDOMAIN"   # or https://papermind-api.onrender.com
-npm ci
-npm run build
-```
-Upload **everything inside `dist/`** (including the hidden `.htaccess`) to the site's `public_html`
-with hPanel → File Manager (zip it, upload, extract). Open `https://YOURDOMAIN`, register, upload a PDF, ask a question.
+## 5. Lock CORS and test
+1. Render → papermind-api → Environment → set `CORS_ALLOWED_ORIGINS` to your exact Vercel URL
+   (e.g. `https://papermind-karan.vercel.app`). Save; it redeploys.
+2. Open the Vercel URL → Register → Login → upload a small PDF → wait for *Ready* → ask a question.
+   If the first request hangs ~1 min, that's Render waking up.
 
-Redo step 4 whenever the frontend changes. The backend redeploys itself on every push to `main`.
+## After that
+- Push to `main` → Render and Vercel both redeploy automatically.
+- Problems? Render → Logs for the backend, browser DevTools → Network for the frontend.
+  `CORS error` = step 5 value doesn't match the URL exactly. `401/500 on upload` = check `AI_API_KEY`.
 
 ## Alternative: one VPS
-If you ever get a VPS: `cp .env.example .env`, fill it, then
-`docker compose -f docker-compose.prod.yml up -d --build`. That runs DB + API + Nginx-served frontend together.
+`cp .env.example .env`, fill it, then `docker compose -f docker-compose.prod.yml up -d --build`.
+Runs DB + API + Nginx-served frontend together.

@@ -17,7 +17,14 @@ services:
         sync: false
       - key: DB_PASSWORD
         sync: false
-      - key: OPENAI_API_KEY
+      # Free option: Google Gemini (key from aistudio.google.com)
+      - key: AI_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: AI_CHAT_MODEL
+        value: gemini-flash-latest
+      - key: AI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: AI_API_KEY
         sync: false
       - key: CORS_ALLOWED_ORIGINS
         sync: false

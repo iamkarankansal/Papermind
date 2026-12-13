@@ -30,7 +30,10 @@ services:
       DB_URL: jdbc:postgresql://db:5432/papermind
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      AI_API_KEY: ${AI_API_KEY}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
+      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-gpt-4o-mini}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-text-embedding-3-small}
       JWT_SECRET: ${JWT_SECRET}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
       JAVA_OPTS: "-Xmx768m -XX:+UseSerialGC"
