@@ -1,0 +1,10 @@
+target
+uploads
+frontend
+demo
+docs
+scripts
+.git
+.idea
+*.env
+.env*
