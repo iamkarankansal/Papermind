@@ -2,8 +2,12 @@ import axios from 'axios';
 
 import { useAuthStore } from '../store/authStore';
 
+// Backend origin, e.g. https://papermind-api.onrender.com (no trailing slash, no /api/v1).
+// Empty in local dev and behind Nginx, where /api is proxied to the backend.
+export const API_BASE_URL = `${(import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')}/api/v1`;
+
 const api = axios.create({
-  baseURL: '/api/v1',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -134,7 +138,7 @@ export const chatApi = {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const response = await fetch('/api/v1/chat/stream', {
+    const response = await fetch(`${API_BASE_URL}/chat/stream`, {
       method: 'POST',
       headers,
       body: JSON.stringify(request),

@@ -1,0 +1,53 @@
+# One-VPS deployment: Postgres + pgvector, Spring Boot API, Nginx-served React frontend.
+#   cp .env.example .env   # fill it
+#   docker compose -f docker-compose.prod.yml up -d --build
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-papermind}
+      POSTGRES_USER: ${POSTGRES_USER:-papermind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-papermind} -d ${POSTGRES_DB:-papermind}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-papermind}
+      DB_USER: ${POSTGRES_USER:-papermind}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      AI_API_KEY: ${AI_API_KEY:?set AI_API_KEY in .env}
+      AI_BASE_URL: ${AI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
+      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-gemini-flash-latest}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-gemini-embedding-001}
+      VECTOR_DIMENSIONS: ${VECTOR_DIMENSIONS:-3072}
+      VECTOR_INDEX_TYPE: ${VECTOR_INDEX_TYPE:-NONE}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (32+ chars)}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost}
+    volumes:
+      - uploads:/app/uploads
+
+  web:
+    build: ./frontend/papermind-frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-80}:80"
+
+volumes:
+  pgdata:
+  uploads:

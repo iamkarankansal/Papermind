@@ -34,3 +34,6 @@ build/
 
 ### PaperMind ###
 uploads/
+
+### Secrets ###
+.env

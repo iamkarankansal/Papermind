@@ -1,0 +1,12 @@
+.git
+target
+uploads
+frontend
+demo
+docs
+scripts
+*.md
+.env
+.env.*
+.idea
+.vscode
