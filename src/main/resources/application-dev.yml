@@ -1,5 +1,10 @@
 #database configurations
 
+# dev uses OpenAI for embeddings; keeps the Gemini embedding starter switched off
+"spring.ai.model.embedding": openai
+"spring.ai.model.embedding.text": openai
+"spring.ai.google.genai.embedding.api-key": ${GEMINI_API_KEY:unused}
+
 spring:
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5434}/${DB_NAME:papermind}

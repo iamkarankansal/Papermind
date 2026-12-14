@@ -36,6 +36,12 @@
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-model-openai</artifactId>
 		</dependency>
+		<!-- Native Gemini embeddings: Gemini's OpenAI-compatible /embeddings response omits `index`,
+		     which the OpenAI SDK requires ("`index` is not set"). Chat stays on the OpenAI client. -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-starter-model-google-genai-embedding</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-tool-search-advisor</artifactId>

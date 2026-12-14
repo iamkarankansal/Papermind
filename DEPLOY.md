@@ -25,7 +25,7 @@ the `main` branch on GitHub.
 
 Using OpenAI instead (paid)? On Render set `AI_BASE_URL=https://api.openai.com/v1`,
 `AI_CHAT_MODEL=gpt-4o-mini`, `AI_EMBEDDING_MODEL=text-embedding-3-small`, `AI_API_KEY=sk-...`,
-`VECTOR_DIMENSIONS=1536`, `VECTOR_INDEX_TYPE=HNSW`.
+`EMBEDDING_PROVIDER=openai`, `VECTOR_DIMENSIONS=1536`, `VECTOR_INDEX_TYPE=HNSW`.
 Don't switch providers after uploading documents: old embeddings won't match (Gemini = 3072 dims, OpenAI = 1536).
 If you switch, run `DROP TABLE vector_store;` in Neon, redeploy, and re-upload.
 

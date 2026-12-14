@@ -1,6 +1,11 @@
 # Production profile (Render / VPS). Activate with SPRING_PROFILES_ACTIVE=prod.
 # Every secret comes from environment variables - nothing secret is committed here.
 
+# Which embedding model is active: google-genai (Gemini, default) or openai.
+# Flat keys because spring.ai.model.embedding is both a value and a prefix.
+"spring.ai.model.embedding": ${EMBEDDING_PROVIDER:google-genai}
+"spring.ai.model.embedding.text": ${EMBEDDING_PROVIDER:google-genai}
+
 server:
   # Render injects PORT; locally / on a VPS it falls back to 8081
   port: ${PORT:8081}
@@ -27,7 +32,8 @@ spring:
 
   # OpenAI-compatible provider. Defaults point at Google Gemini's OpenAI endpoint (free tier).
   # For OpenAI set AI_BASE_URL=https://api.openai.com/v1, AI_CHAT_MODEL=gpt-4o-mini,
-  # AI_EMBEDDING_MODEL=text-embedding-3-small, VECTOR_DIMENSIONS=1536, VECTOR_INDEX_TYPE=HNSW.
+  # AI_EMBEDDING_MODEL=text-embedding-3-small, EMBEDDING_PROVIDER=openai, VECTOR_DIMENSIONS=1536,
+  # VECTOR_INDEX_TYPE=HNSW.
   ai:
     openai:
       api-key: ${AI_API_KEY}
@@ -36,7 +42,16 @@ spring:
         model: ${AI_CHAT_MODEL:gemini-flash-latest}
         temperature: 0.2
       embedding:
-        model: ${AI_EMBEDDING_MODEL:gemini-embedding-001}
+        model: ${AI_EMBEDDING_MODEL:text-embedding-3-small}
+
+    # Embeddings for Gemini go through Google's native API (see pom.xml for why).
+    google:
+      genai:
+        embedding:
+          api-key: ${GEMINI_API_KEY:${AI_API_KEY}}
+          text:
+            model: ${AI_EMBEDDING_MODEL:gemini-embedding-001}
+            dimensions: ${VECTOR_DIMENSIONS:3072}
 
     vectorstore:
       pgvector:

@@ -33,6 +33,7 @@ services:
       AI_BASE_URL: ${AI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
       AI_CHAT_MODEL: ${AI_CHAT_MODEL:-gemini-flash-latest}
       AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-gemini-embedding-001}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-google-genai}
       VECTOR_DIMENSIONS: ${VECTOR_DIMENSIONS:-3072}
       VECTOR_INDEX_TYPE: ${VECTOR_INDEX_TYPE:-NONE}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (32+ chars)}
